@@ -14,11 +14,13 @@ dns:
   prefer-h3: false
   fake-ip-filter:
     - RULE-SET,private,real-ip
+    - RULE-SET,tracker,real-ip
     - RULE-SET,category-pt,real-ip
     - RULE-SET,apple@cn,real-ip
-    - RULE-SET,cn,real-ip
+    - RULE-SET,steam@cn,real-ip
     - RULE-SET,cloudflare@cn,real-ip
     - RULE-SET,microsoft@cn,real-ip
+    - RULE-SET,cn,real-ip
   default-nameserver:
     - 223.5.5.5
     - 119.29.29.29
@@ -31,8 +33,6 @@ dns:
   nameserver:
     - https://doh.pub/dns-query#disable-qtype-65=true
     - https://dns.alidns.com/dns-query#disable-qtype-65=true
-  nameserver-policy:
-    "+.steampowered.com": "223.5.5.5"
   fallback:
     - https://dns.cloudflare.com/dns-query#disable-qtype-65=true
     - https://dns.google/dns-query#disable-qtype-65=true
@@ -62,149 +62,168 @@ provider_config: &provider_config
 # 订阅配置模块
 # ===================================================
 proxy-providers:
-  V2R:
-    url: #修改你的机场1订阅地址
-    <<: *provider_config
-    override:
-      additional-prefix: "[V2R] "
-      skip-cert-verify: true
-      udp: true
   SSR:
-    url: #修改你的机场2订阅地址
+    url: #修改你的机场1订阅地址
     <<: *provider_config
     override:
       additional-prefix: "[SSR] "
       skip-cert-verify: true
       udp: true
 
+  V2R:
+    url: #修改你的机场2订阅地址
+    <<: *provider_config
+    override:
+      additional-prefix: "[V2R] "
+      skip-cert-verify: true
+      udp: true
+
 # ===================================================
-# 锚点配置模块
+# 锚点策略
 # ===================================================
+
+# 速度至上
+urltest: &urltest
+  type: url-test
+  interval: 300
+  tolerance: 100
+  timeout: 3000
+  lazy: true
+  url: http://www.gstatic.com/generate_204
+  disable-udp: false
+  max-failed-times: 3
+  include-all: true
+  hidden: false
+
+# =============================================================================
+# 预定义代理节点优先级排序
+# =============================================================================
+
 standard_proxies: &standard_proxies
   type: select
   proxies:
     - DIRECT
-    - 🚀 总模式
-    - 🇭🇰 香港节点
-    - 🇺🇸 美国节点
-    - 🇯🇵 日本节点
-    - 🏝️ 台湾节点
-    - 🇰🇷 韩国节点
-    - 🇸🇬 狮城节点
-    - ⚙️ 手动切换
-
-all_proxies: &all_proxies
-  type: select
-  proxies:
-    - ♻️ 自动选择
-    - 🇭🇰 香港节点
-    - 🇺🇸 美国节点
-    - 🇯🇵 日本节点
-    - 🏝️ 台湾节点
-    - 🇰🇷 韩国节点
-    - 🇸🇬 狮城节点
-    - ⚙️ 手动切换
-    - 🌏️ 其他节点
-    - DIRECT
-
-filter_proxies: &filter_proxies
-  type: url-test
-  url: http://www.gstatic.com/generate_204
-  interval: 300
-  tolerance: 100
-  include-all: true
+    - 日本节点
+    - 美国节点
+    - 狮城节点
+    - 韩国节点
+    - 台湾节点
+    - 香港节点
+    - 手动选择
 
 # ===================================================
 # 域名策略组模块
 # ===================================================
 proxy-groups:
-  - name: 🚀 总模式
-    <<: *all_proxies
-
-  - name: ⚙️ 手动切换
+  - name: 手动选择
     type: select
     include-all: true
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Airport.png
 
-  - name: ♻️ 自动选择
-    <<: *filter_proxies
-
-  - name: 🤖 AI
+  - name: 苹果服务
     <<: *standard_proxies
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Apple.png
 
-  - name: 📲 社交网络
+  - name: 蒸汽平台
     <<: *standard_proxies
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Steam.png
 
-  - name: 📀 音视频
+  - name: 人工智能
     <<: *standard_proxies
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/ChatGPT.png
 
-  - name: 📓 Github
+  - name: Cloudflare
     <<: *standard_proxies
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Cloudflare.png
 
-  - name: ☁️ PikPak
+  - name: Google
     <<: *standard_proxies
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google.png
 
-  - name: ㊙️ Pornmeta
+  - name: 社交网络
     <<: *standard_proxies
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Twitter.png
 
-  - name: 🔞 Porn
+  - name: 音视频
     <<: *standard_proxies
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Music_Enhance.png
 
-  - name: 🍎 苹果服务
+  - name: Github
     <<: *standard_proxies
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/GitHub.png
 
-  - name: Ⓜ️ 微软服务
+  - name: PikPak
     <<: *standard_proxies
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/iCloud.png
 
-  - name: 🎮 游戏平台
+  - name: Pornmeta
     <<: *standard_proxies
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Lock.png
 
-  - name: 📷️ 摄影美学
+  - name: Porn
     <<: *standard_proxies
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Pornhub_2.png
 
-  - name: 🚨 Cloudflare
+  - name: Microsoft
     <<: *standard_proxies
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png
 
-  - name: 🌐 国外网站
+  - name: 国外网站
     <<: *standard_proxies
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Area.png
 
-  - name: ⛔️ 广告拦截
+  - name: 广告拦截
     type: select
     proxies:
       - REJECT
       - DIRECT
       - PASS
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AdBlack.png
 
-  - name: 🐟 漏网之鱼
+  - name: 漏网之鱼
     <<: *standard_proxies
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Final.png
 
-  # ----- 国家与地区过滤 -----
-  - name: 🇭🇰 香港节点
-    <<: *filter_proxies
-    filter: '^(?=.*((?i)🇭🇰|香港|(\b(HK|Hong)\b))).*$'
-
-  - name: 🇺🇸 美国节点
-    <<: *filter_proxies
-    filter: '^(?=.*((?i)🇺🇸|美国|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|(\b(US|United States)\b))).*$'
-
-  - name: 🇯🇵 日本节点
-    <<: *filter_proxies
+  # =============================================================================
+  # 节点分组策略
+  # =============================================================================
+  # 地区过滤
+  - name: 日本节点
+    <<: *urltest
     filter: '^(?=.*((?i)🇯🇵|日本|川日|东京|大阪|泉日|埼玉|(\b(JP|Japan)\b))).*$'
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/JP.png
 
-  - name: 🏝️ 台湾节点
-    <<: *filter_proxies
-    filter: "^(?=.*((?i)🇹🇼|TW|台湾)).*$"
+  - name: 美国节点
+    <<: *urltest
+    filter: '^(?=.*((?i)🇺🇸|美国|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|(\b(US|United States)\b))).*$'
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/US.png
 
-  - name: 🇰🇷 韩国节点
-    <<: *filter_proxies
-    filter: '^(?=.*((?i)🇰🇷|韩国|首尔|(\b(KR|Korea)\b))).*$'
-
-  - name: 🇸🇬 狮城节点
-    <<: *filter_proxies
+  - name: 狮城节点
+    <<: *urltest
     filter: '^(?=.*((?i)🇸🇬|新加坡|狮|(\b(SG|Singapore)\b))).*$'
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/SG.png
 
-  - name: 🌏️ 其他节点
-    <<: *filter_proxies
+  - name: 韩国节点
+    <<: *urltest
+    filter: '^(?=.*((?i)🇰🇷|韩国|首尔|(\b(KR|Korea)\b))).*$'
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/KR.png
+
+  - name: 台湾节点
+    <<: *urltest
+    filter: "^(?=.*((?i)🇹🇼|TW|台湾)).*$"
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TW.png
+
+  - name: 香港节点
+    <<: *urltest
+    filter: '^(?=.*((?i)🇭🇰|香港|(\b(HK|Hong)\b))).*$'
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/HK.png
+
+  - name: 其他节点
+    type: select
+    include-all: true
+    hidden: true
     filter: "^(?!.*(🇺🇸|美国|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|US|United States|🇭🇰|香港|HK|Hong|🇯🇵|日本|川日|东京|大阪|泉日|埼玉|JP|Japan|🇨🇳|台湾|🇹🇼|TW|🇸🇬|新加坡|狮|SG|Singapore|🇰🇷|韩国|首尔|KR|Korea)).*$"
+    icon: https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png
 
 # ===================================================
 # 规则集模块
@@ -231,12 +250,7 @@ rule-providers:
     <<: *domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs
 
-  # ----- 2. 广告拦截 -----
-  category-ads-all:
-    <<: *domain
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.mrs
-
-  # ----- 3. PT/BT -----
+  # ----- 2. PT/BT -----
   tracker:
     <<: *domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tracker.mrs
@@ -245,20 +259,57 @@ rule-providers:
     <<: *domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-pt.mrs
 
-  # ----- 4. AI 相关 -----
+  # ----- 3. 广告拦截 -----
+  category-ads-all:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.mrs
+
+  # ----- 4. 苹果服务 -----
+  apple@cn:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple@cn.mrs
+
+  apple:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs
+
+  # ----- 5. 游戏平台 -----
+  steam@cn:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam@cn.mrs
+
+  steam:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam.mrs
+
+  # ----- 6. AI 相关 -----
   category-ai-!cn:
     <<: *domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs
+
+  # ----- 7. Cloudflare -----
+  cloudflare@cn:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cloudflare@cn.mrs
+
+  cloudflare:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cloudflare.mrs
+
+  # ----- 8. Google  -----
+  google@cn:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google@cn.mrs
+
+  googlefcm:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/googlefcm.mrs
 
   google:
     <<: *domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs
 
-  google@cn:
-    <<: *domain
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google@cn.mrs
-
-  # ----- 5. 社交网络 -----
+  # ----- 9. 社交网络 -----
   x:
     <<: *domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/x.mrs
@@ -283,7 +334,7 @@ rule-providers:
     <<: *domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/threads.mrs
 
-  # ----- 6. 音视频 -----
+  # ----- 10. 音视频 -----
   spotify:
     <<: *domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/spotify.mrs
@@ -296,77 +347,44 @@ rule-providers:
     <<: *domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/lastfm.mrs
 
-  # ----- 7. Github -----
+  # ----- 11. Github -----
   github:
     <<: *domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs
 
-  # ----- 8. PikPak -----
+  # ----- 12. PikPak -----
   pikpak:
     <<: *domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/pikpak.mrs
 
-  # ----- 9. Pornmeta -----
+  # ----- 13. Pornmeta -----
   pornmeta:
     <<: *domain
     url: https://raw.githubusercontent.com/columbine2k/Ruleset/meta/mihomo/pornmeta.mrs
 
-  # ----- 10. Porn -----
+  # ----- 14. Porn -----
   category-porn:
     <<: *domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-porn.mrs
 
-  # ----- 11. 苹果服务 -----
-  apple:
-    <<: *domain
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs
-
-  apple@cn:
-    <<: *domain
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple@cn.mrs
-
-  # ----- 12. 微软服务 -----
-  microsoft:
-    <<: *domain
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs
-
+  # ----- 15. 微软服务 -----
   microsoft@cn:
     <<: *domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft@cn.mrs
 
-  # ----- 13. 游戏平台 -----
-  steam:
+  microsoft:
     <<: *domain
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs
 
-  steam@cn:
+  # ----- 16. 国外网站 -----
+  category-media:
     <<: *domain
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam@cn.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-media.mrs
 
-  # ----- 14. 摄影美学 -----
-  photography:
+  category-social-media-!cn:
     <<: *domain
-    url: https://raw.githubusercontent.com/columbine2k/Ruleset/meta/mihomo/photography.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-social-media-!cn.mrs
 
-  photography@cn:
-    <<: *domain
-    url: https://raw.githubusercontent.com/columbine2k/Ruleset/meta/mihomo/photography@cn.mrs
-
-  # ----- 15. Cloudflare -----
-  cloudflare:
-    <<: *domain
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cloudflare.mrs
-
-  cloudflare@cn:
-    <<: *domain
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cloudflare@cn.mrs
-
-  # ----- 16. 国内网站 -----
-  cn:
-    <<: *domain
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs
-
-  # ----- 17. 国外网站 -----
   gfw:
     <<: *domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/gfw.mrs
@@ -374,6 +392,11 @@ rule-providers:
   geolocation-!cn:
     <<: *domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs
+
+  # ----- 17. 国内网站 -----
+  cn:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs
 
   # ----- 18. IP 规则集 (GeoIP) -----
   private_ip:
@@ -420,88 +443,82 @@ rules:
   - RULE-SET,private_ip,DIRECT,no-resolve
   - RULE-SET,private,DIRECT
 
-  # 2. 广告拦截
-  - RULE-SET,category-ads-all,⛔️ 广告拦截
-  - RULE-SET,ad_ip,⛔️ 广告拦截,no-resolve
-
-  # 3. PT/BT (直连)
+  # 2. PT/BT (直连)
   - RULE-SET,tracker,DIRECT,no-resolve
   - RULE-SET,category-pt,DIRECT,no-resolve
 
-  # 禁用 QUIC (UDP 443)
+  # 3. 广告拦截
+  - RULE-SET,category-ads-all,广告拦截
+  - RULE-SET,ad_ip,广告拦截,no-resolve
+
+  # 4. 禁用 QUIC (UDP 443)
   - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT
 
-  # 4. AI 相关
-  - RULE-SET,category-ai-!cn,🤖 AI
-  - RULE-SET,google,🤖 AI
-  - RULE-SET,google@cn,🤖 AI
-
-  # 5. 社交网络
-  - RULE-SET,x,📲 社交网络
-  - RULE-SET,telegram,📲 社交网络
-  - RULE-SET,reddit,📲 社交网络
-  - RULE-SET,instagram,📲 社交网络
-  - RULE-SET,facebook,📲 社交网络
-  - RULE-SET,threads,📲 社交网络
-
-  # 6. 音视频
-  - RULE-SET,spotify,📀 音视频
-  - RULE-SET,deezer,📀 音视频
-  - RULE-SET,lastfm,📀 音视频
-
-  # 7. Github
-  - RULE-SET,github,📓 Github
-
-  # 8. Pikpak
-  - RULE-SET,pikpak,☁️ PikPak
-
-  # 9. Pornmeta
-  - RULE-SET,pornmeta,㊙️ Pornmeta
-
-  # 10. Porn
-  - RULE-SET,category-porn,🔞 Porn
-
-  # 11. 苹果服务
-  - RULE-SET,apple,🍎 苹果服务
-
-  # 12. 微软服务
-  - RULE-SET,microsoft,Ⓜ️ 微软服务
-
-  # 13. 游戏平台
-  - RULE-SET,steam,🎮 游戏平台
-
-  # 14. 摄影美学
-  - RULE-SET,photography,📷️ 摄影美学
-  - RULE-SET,photography@cn,📷️ 摄影美学
-
-  # 15. Cloudflare
-  - RULE-SET,cloudflare,🚨 Cloudflare
-
-  # 16. 国内网站
-  # 16.1 规则集直连
+  # 5. 国内规则 (直连)
   - RULE-SET,apple@cn,DIRECT
-  - RULE-SET,microsoft@cn,DIRECT
+  - RULE-SET,apple,苹果服务
   - RULE-SET,steam@cn,DIRECT
-  - RULE-SET,cloudflare@cn,DIRECT
-  # 16.2 常用关键词/域名直连
-  # 16.3 智能家居与小米
+  - RULE-SET,steam,蒸汽平台
   - DOMAIN-KEYWORD,mijia,DIRECT
 
-  # 17. 国外网站
-  - RULE-SET,gfw,🌐 国外网站
-  - RULE-SET,geolocation-!cn,🌐 国外网站
+  # 6. AI 相关
+  - RULE-SET,category-ai-!cn,人工智能
 
-  # 18. IP 规则分流
-  - RULE-SET,google_ip,🤖 AI,no-resolve
-  - RULE-SET,x_ip,📲 社交网络,no-resolve
-  - RULE-SET,telegram_ip,📲 社交网络,no-resolve
-  - RULE-SET,facebook_ip,📲 社交网络,no-resolve
-  - RULE-SET,apple_ip,🍎 苹果服务,no-resolve
-  - RULE-SET,cloudflare_ip,🚨 Cloudflare,no-resolve
+  # 7. Cloudflare
+  - RULE-SET,cloudflare@cn,DIRECT
+  - RULE-SET,cloudflare,Cloudflare
 
-  # 19. 国内直连兜底 (GeoIP & Geosite)
+  # 8. Google
+  - RULE-SET,google@cn,Google
+  - RULE-SET,googlefcm,Google
+  - RULE-SET,google,Google
+
+  # 9. 社交网络
+  - RULE-SET,x,社交网络
+  - RULE-SET,telegram,社交网络
+  - RULE-SET,reddit,社交网络
+  - RULE-SET,instagram,社交网络
+  - RULE-SET,facebook,社交网络
+  - RULE-SET,threads,社交网络
+
+  # 10. 音视频
+  - RULE-SET,spotify,音视频
+  - RULE-SET,deezer,音视频
+  - RULE-SET,lastfm,音视频
+
+  # 11. Github
+  - RULE-SET,github,Github
+
+  # 12. Pikpak
+  - RULE-SET,pikpak,PikPak
+
+  # 13. Pornmeta
+  - RULE-SET,pornmeta,Pornmeta
+
+  # 14. Porn
+  - RULE-SET,category-porn,Porn
+
+  # 15. 微软服务
+  - RULE-SET,microsoft@cn,DIRECT
+  - RULE-SET,microsoft,Microsoft
+
+  # 16. 国外网站
+  - RULE-SET,category-media,国外网站
+  - RULE-SET,category-social-media-!cn,国外网站
+  - RULE-SET,gfw,国外网站
+  - RULE-SET,geolocation-!cn,国外网站
+
+  # 17. IP 规则分流
+  - RULE-SET,apple_ip,苹果服务,no-resolve
+  - RULE-SET,telegram_ip,社交网络,no-resolve
+  - RULE-SET,cloudflare_ip,Cloudflare,no-resolve
+  - RULE-SET,google_ip,Google,no-resolve
+  - RULE-SET,x_ip,社交网络,no-resolve
+  - RULE-SET,facebook_ip,社交网络,no-resolve
+
+  # 18. 国内直连兜底 (GeoIP & Geosite)
   - RULE-SET,cn,DIRECT
   - RULE-SET,cn_ip,DIRECT,no-resolve
 
-  # 20. 最终兜底
-  - MATCH,🐟 漏网之鱼
+  # 19. 最终兜底
+  - MATCH,漏网之鱼
